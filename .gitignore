@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Frontend build output
+dist/
+dist-ssr/
+
+# Tauri / Rust build artifacts
+src-tauri/target/
+
+# Environment variables
+.env
+.env*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Local OAuth tokens and credential files
+google_oauth_tokens.json
+client_secret*.json
+*token*.json
+*credential*.json
+*secret*.json
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+*.local

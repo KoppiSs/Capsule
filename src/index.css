@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent !important;
+  color-scheme: dark;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+[data-theme="dark"] {
+  --bento-scroll-thumb: rgba(255, 255, 255, 0.16);
+  --bento-slider-track: rgba(255, 255, 255, 0.16);
+}
+
+[data-theme="clear-glass"] {
+  --bento-scroll-thumb: rgba(255, 255, 255, 0.22);
+  --bento-slider-track: rgba(255, 255, 255, 0.2);
+}
+
+/* Custom thin dark scrollbar for downward checklist popovers */
+.bento-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.bento-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.bento-scroll::-webkit-scrollbar-thumb {
+  background: var(--bento-scroll-thumb, rgba(255, 255, 255, 0.16));
+  border-radius: 9999px;
+}
+
+/* Compact range slider styling for MediaWidget */
+.bento-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--bento-slider-track, rgba(255, 255, 255, 0.16));
+  outline: none;
+  cursor: pointer;
+}
+
+.bento-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #ffffff;
+  transition: transform 0.15s ease;
+}
+
+.bento-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}

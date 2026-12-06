@@ -1,0 +1,264 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <!-- Outer obsidian/zinc background gradient (#09090b to #18181b) -->
+    <linearGradient id="bgGrad" x1="512" y1="44" x2="512" y2="980" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#09090b" />
+      <stop offset="55%" stop-color="#111114" />
+      <stop offset="100%" stop-color="#18181b" />
+    </linearGradient>
+
+    <!-- Subtle ambient glows inside the card -->
+    <radialGradient id="topGlow" cx="760" cy="240" r="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.14" />
+      <stop offset="55%" stop-color="#6366f1" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="bottomGlow" cx="260" cy="820" r="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.10" />
+      <stop offset="100%" stop-color="#18181b" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="topSoftSheen" x1="512" y1="44" x2="512" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.05" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Frosted dark-glass pill fills (#3f3f46 to #27272a) -->
+    <linearGradient id="glassPillGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3f3f46" stop-opacity="0.96" />
+      <stop offset="45%" stop-color="#323238" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#27272a" stop-opacity="0.98" />
+    </linearGradient>
+
+    <!-- Glass top-edge rim highlight gradient following pill curvature -->
+    <linearGradient id="pillRimGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38" />
+      <stop offset="22%" stop-color="#ffffff" stop-opacity="0.18" />
+      <stop offset="65%" stop-color="#ffffff" stop-opacity="0.09" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05" />
+    </linearGradient>
+
+    <!-- Subtle inner top-edge sheen inside each pill -->
+    <linearGradient id="pillInnerSheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12" />
+      <stop offset="40%" stop-color="#ffffff" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Soft luminous inner border (rgba(255,255,255,0.15)) -->
+    <linearGradient id="outerBorderGrad" x1="512" y1="44" x2="512" y2="980" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24" />
+      <stop offset="30%" stop-color="#ffffff" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.11" />
+    </linearGradient>
+
+    <!-- Vibrant cyan-indigo accent gradients -->
+    <linearGradient id="accentDotGrad" x1="686" y1="298" x2="810" y2="422" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="50%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+
+    <linearGradient id="accentBarGrad" x1="520" y1="628" x2="800" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="50%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+
+    <!-- Soft drop shadow / glow filters -->
+    <filter id="pillShadow" x="-12%" y="-12%" width="124%" height="132%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.48" />
+    </filter>
+
+    <filter id="cyanGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="20" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <clipPath id="cardClip">
+      <rect x="44" y="44" width="936" height="936" rx="220" ry="220" />
+    </clipPath>
+  </defs>
+
+  <!-- Base rounded-square card -->
+  <g clip-path="url(#cardClip)">
+    <rect x="44" y="44" width="936" height="936" rx="220" ry="220" fill="url(#bgGrad)" />
+    <rect x="44" y="44" width="936" height="936" fill="url(#topGlow)" />
+    <rect x="44" y="44" width="936" height="936" fill="url(#bottomGlow)" />
+    <rect x="44" y="44" width="936" height="320" fill="url(#topSoftSheen)" />
+  </g>
+
+  <!-- Soft luminous inner border (rgba(255,255,255,0.15)) -->
+  <rect
+    x="46"
+    y="46"
+    width="932"
+    height="932"
+    rx="218"
+    ry="218"
+    fill="none"
+    stroke="url(#outerBorderGrad)"
+    stroke-width="4"
+  />
+
+  <!-- Top-left wide Bento pill capsule -->
+  <g filter="url(#pillShadow)">
+    <rect
+      x="148"
+      y="232"
+      width="432"
+      height="256"
+      rx="128"
+      ry="128"
+      fill="url(#glassPillGrad)"
+    />
+    <rect
+      x="149.5"
+      y="233.5"
+      width="429"
+      height="253"
+      rx="126.5"
+      ry="126.5"
+      fill="url(#pillInnerSheen)"
+      stroke="url(#pillRimGrad)"
+      stroke-width="3"
+    />
+    <!-- Frosted indicator bars inside top-left capsule -->
+    <rect
+      x="220"
+      y="326"
+      width="184"
+      height="68"
+      rx="34"
+      ry="34"
+      fill="#ffffff"
+      fill-opacity="0.30"
+    />
+    <rect
+      x="426"
+      y="326"
+      width="82"
+      height="68"
+      rx="34"
+      ry="34"
+      fill="#ffffff"
+      fill-opacity="0.16"
+    />
+  </g>
+
+  <!-- Top-right circular Bento pill capsule with vibrant cyan-indigo accent dot -->
+  <g filter="url(#pillShadow)">
+    <rect
+      x="620"
+      y="232"
+      width="256"
+      height="256"
+      rx="128"
+      ry="128"
+      fill="url(#glassPillGrad)"
+    />
+    <rect
+      x="621.5"
+      y="233.5"
+      width="253"
+      height="253"
+      rx="126.5"
+      ry="126.5"
+      fill="url(#pillInnerSheen)"
+      stroke="url(#pillRimGrad)"
+      stroke-width="3"
+    />
+    <!-- Glowing cyan-indigo accent dot -->
+    <circle cx="748" cy="360" r="64" fill="#38bdf8" fill-opacity="0.24" filter="url(#cyanGlow)" />
+    <circle cx="748" cy="360" r="60" fill="url(#accentDotGrad)" />
+    <circle cx="748" cy="360" r="58.5" fill="none" stroke="#ffffff" stroke-opacity="0.36" stroke-width="3" />
+  </g>
+
+  <!-- Bottom-left circular Bento pill capsule -->
+  <g filter="url(#pillShadow)">
+    <rect
+      x="148"
+      y="536"
+      width="256"
+      height="256"
+      rx="128"
+      ry="128"
+      fill="url(#glassPillGrad)"
+    />
+    <rect
+      x="149.5"
+      y="537.5"
+      width="253"
+      height="253"
+      rx="126.5"
+      ry="126.5"
+      fill="url(#pillInnerSheen)"
+      stroke="url(#pillRimGrad)"
+      stroke-width="3"
+    />
+    <!-- Soft frosted glass dot -->
+    <circle cx="276" cy="664" r="52" fill="#ffffff" fill-opacity="0.24" />
+    <circle cx="276" cy="664" r="50.5" fill="none" stroke="#ffffff" stroke-opacity="0.26" stroke-width="2.5" />
+  </g>
+
+  <!-- Bottom-right wide Bento pill capsule with vibrant cyan-indigo accent bar -->
+  <g filter="url(#pillShadow)">
+    <rect
+      x="444"
+      y="536"
+      width="432"
+      height="256"
+      rx="128"
+      ry="128"
+      fill="url(#glassPillGrad)"
+    />
+    <rect
+      x="445.5"
+      y="537.5"
+      width="429"
+      height="253"
+      rx="126.5"
+      ry="126.5"
+      fill="url(#pillInnerSheen)"
+      stroke="url(#pillRimGrad)"
+      stroke-width="3"
+    />
+    <!-- Glowing cyan-indigo accent bar -->
+    <rect
+      x="520"
+      y="628"
+      width="280"
+      height="72"
+      rx="36"
+      ry="36"
+      fill="#38bdf8"
+      fill-opacity="0.26"
+      filter="url(#cyanGlow)"
+    />
+    <rect
+      x="520"
+      y="628"
+      width="280"
+      height="72"
+      rx="36"
+      ry="36"
+      fill="url(#accentBarGrad)"
+    />
+    <rect
+      x="521.5"
+      y="629.5"
+      width="277"
+      height="69"
+      rx="34.5"
+      ry="34.5"
+      fill="none"
+      stroke="#ffffff"
+      stroke-opacity="0.34"
+      stroke-width="3"
+    />
+  </g>
+</svg>
