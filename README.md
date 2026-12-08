@@ -6,7 +6,7 @@
   <p><strong>A dark glassmorphic, Bento-pill desktop HUD for Windows 11</strong></p>
 
   <p>
-    <a href="../../releases/tag/v1.0.0">
+    <a href="../../releases/tag/v1.1.0">
       <img src="https://img.shields.io/badge/release-v1.0.0-38bdf8?style=flat-square" alt="Version v1.1.0" />
     </a>
     <img src="https://img.shields.io/badge/platform-Windows%2011-0078D4?style=flat-square" alt="Windows 11" />
