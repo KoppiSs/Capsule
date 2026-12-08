@@ -30,6 +30,7 @@
 
 - **Bento-Pill Glassmorphic Dock:** Translucent capsules with Framer Motion spring physics, per-pixel click-through transparent gaps, multi-monitor selection, and automatic multi-row wrapping on portrait displays.
 - **Dual Overlay Modes:** Seamlessly switch between a Desktop-Pinned wallpaper layer and an Always-on-Top HUD using the global shortcut (`Left Ctrl + Alt`) or the system tray menu.
+- **Clock, Pomodoro & Timers:** Live clock capsule that expands into a tabbed time-management hub featuring a customizable Pomodoro focus timer, countdown timer, and lap stopwatch with drift-free timing and a synthesized Web Audio chime.
 - **Universal Media & Master Volume:** Live track metadata, album art, transport controls, and a system volume slider powered by Windows SMTC and Core Audio—works out of the box with Spotify, Tidal, YouTube, and browsers with zero API keys.
 - **Multi-Calendar Sync:** Supports both Google Calendar (OAuth 2.0 PKCE) and iCalendar (`.ics`) feed URLs across multiple color-coded calendars, complete with a monthly calendar popover and next-event countdown.
 - **Weather, Daily To-Do & Boot Integration:** Location-configurable weather via Open-Meteo (no API key required), a persistent local checklist, individual widget visibility toggles, and native Windows Startup on Boot.
@@ -114,6 +115,12 @@ The production installer will be generated at:
 ```text
 src-tauri/target/release/bundle/nsis/Capsule_1.0.0_x64-setup.exe
 ```
+
+---
+
+## AI Disclosure
+
+This project was developed with the assistance of AI tools across **frontend UI/styling** (React, Tailwind CSS, Framer Motion), **backend & OS integration** (Rust, Tauri v2, Windows APIs), and **documentation**. All architecture, debugging, and final verification were conducted under the author's direction and oversight.
 
 ---
 

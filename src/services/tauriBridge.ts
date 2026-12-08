@@ -9,7 +9,7 @@ import type {
 } from "../types/dashboard";
 
 export const BAR_COLLAPSED_HEIGHT = 96;
-export const BAR_EXPANDED_HEIGHT = 540;
+export const BAR_EXPANDED_HEIGHT = 620;
 export const BAR_MAX_WIDTH = 1680;
 export const HIDDEN_BAR_WIDTH = 112;
 export const HIDDEN_BAR_HEIGHT = 22;

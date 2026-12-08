@@ -6,13 +6,60 @@ export type TemperatureUnit = "celsius" | "fahrenheit";
 
 export type WindSpeedUnit = "kmh" | "mph";
 
-export type ActivePopover = "todo" | "settings" | "weather" | "calendar" | null;
+export type ActivePopover =
+  | "clock"
+  | "todo"
+  | "settings"
+  | "weather"
+  | "calendar"
+  | null;
 
 export type CalendarSourceMode = "oauth" | "ics";
 
-export type WidgetId = "calendar" | "media" | "weather" | "todo";
+export type WidgetId = "clock" | "calendar" | "media" | "weather" | "todo";
 
 export type VisibleWidgets = Record<WidgetId, boolean>;
+
+export const DEFAULT_WIDGET_ORDER: readonly WidgetId[] = [
+  "clock",
+  "calendar",
+  "media",
+  "weather",
+  "todo",
+] as const;
+
+const VALID_WIDGET_IDS = new Set<string>(DEFAULT_WIDGET_ORDER);
+
+/**
+ * Sanitizes a persisted widget order array so unknown or duplicate IDs are
+ * removed and any newly added canonical widgets are appended in default order.
+ */
+export function sanitizeWidgetOrder(raw: unknown): WidgetId[] {
+  const seen = new Set<WidgetId>();
+  const result: WidgetId[] = [];
+
+  if (Array.isArray(raw)) {
+    for (const entry of raw) {
+      if (
+        typeof entry === "string" &&
+        VALID_WIDGET_IDS.has(entry) &&
+        !seen.has(entry as WidgetId)
+      ) {
+        const id = entry as WidgetId;
+        seen.add(id);
+        result.push(id);
+      }
+    }
+  }
+
+  for (const id of DEFAULT_WIDGET_ORDER) {
+    if (!seen.has(id)) {
+      result.push(id);
+    }
+  }
+
+  return result;
+}
 
 export interface TodoItem {
   id: string;

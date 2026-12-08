@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, Reorder, useDragControls } from "framer-motion";
 import {
   Calendar,
   Check,
+  Clock,
+  CloudSun,
+  Disc3,
+  GripVertical,
   Link2,
+  ListTodo,
   Loader2,
   LogOut,
   MapPin,
@@ -11,6 +16,7 @@ import {
   Moon,
   Plus,
   RefreshCw,
+  RotateCcw,
   Search,
   Settings,
   Sparkles,
@@ -30,19 +36,20 @@ import {
   setAutostartEnabled as setSystemAutostartEnabled,
 } from "../../services/tauriBridge";
 import { searchCities } from "../../services/weatherApi";
-import type {
-  CalendarSourceMode,
-  DockMode,
-  GoogleCalendarInfo,
-  IcsFeedConfig,
-  MonitorInfo,
-  TemperatureUnit,
-  VisibleWidgets,
-  VisualStyle,
-  WeatherLocation,
-  WidgetId,
-  WidgetSettings,
-  WindSpeedUnit,
+import {
+  DEFAULT_WIDGET_ORDER,
+  type CalendarSourceMode,
+  type DockMode,
+  type GoogleCalendarInfo,
+  type IcsFeedConfig,
+  type MonitorInfo,
+  type TemperatureUnit,
+  type VisibleWidgets,
+  type VisualStyle,
+  type WeatherLocation,
+  type WidgetId,
+  type WidgetSettings,
+  type WindSpeedUnit,
 } from "../../types/dashboard";
 import { BENTO_SPRING, BentoPill, useBentoTheme } from "./BentoPill";
 
@@ -68,7 +75,10 @@ interface SettingsPopoverProps {
   onToggle: () => void;
   settings: WidgetSettings;
   visibleWidgets: VisibleWidgets;
+  widgetOrder: WidgetId[];
   onToggleWidgetVisibility: (id: WidgetId) => void;
+  onReorderWidgets: (nextOrder: WidgetId[]) => void;
+  onResetWidgetOrder: () => void;
   weatherLocation: WeatherLocation;
   calendarSource: CalendarSourceMode;
   onChangeCalendarSource: (mode: CalendarSourceMode) => void;
@@ -87,12 +97,85 @@ interface SettingsPopoverProps {
   onChangeWeatherLocation: (location: WeatherLocation) => void;
 }
 
-const WIDGET_VISIBILITY_ITEMS: { id: WidgetId; label: string }[] = [
-  { id: "calendar", label: "Calendar" },
-  { id: "media", label: "Media" },
-  { id: "weather", label: "Weather" },
-  { id: "todo", label: "To-Do" },
-];
+const WIDGET_META: Record<WidgetId, { label: string; icon: typeof Clock }> = {
+  clock: { label: "Clock", icon: Clock },
+  calendar: { label: "Calendar", icon: Calendar },
+  media: { label: "Media", icon: Disc3 },
+  weather: { label: "Weather", icon: CloudSun },
+  todo: { label: "To-Do", icon: ListTodo },
+};
+
+interface WidgetReorderRowProps {
+  id: WidgetId;
+  visible: boolean;
+  onToggleVisibility: () => void;
+}
+
+function WidgetReorderRow({
+  id,
+  visible,
+  onToggleVisibility,
+}: WidgetReorderRowProps) {
+  const { tokens } = useBentoTheme();
+  const dragControls = useDragControls();
+  const [isDragging, setIsDragging] = useState(false);
+  const { label, icon: Icon } = WIDGET_META[id];
+
+  return (
+    <Reorder.Item
+      value={id}
+      dragListener={false}
+      dragControls={dragControls}
+      transition={BENTO_SPRING}
+      onDragStart={() => setIsDragging(true)}
+      onDragEnd={() => setIsDragging(false)}
+      className={`group relative flex items-center justify-between gap-2 rounded-xl px-1.5 py-1.5 transition-colors ${
+        isDragging
+          ? "z-20 bg-white/15 shadow-lg ring-1 ring-white/25"
+          : "hover:bg-white/[0.06]"
+      }`}
+    >
+      <div
+        onPointerDown={(e) => dragControls.start(e)}
+        className="flex min-w-0 flex-1 cursor-grab touch-none items-center gap-2 select-none active:cursor-grabbing"
+      >
+        <GripVertical
+          aria-hidden="true"
+          className={`h-3.5 w-3.5 shrink-0 transition-colors ${
+            isDragging
+              ? "text-white/80"
+              : "text-white/30 group-hover:text-white/60"
+          }`}
+        />
+        <Icon
+          aria-hidden="true"
+          className={`h-3.5 w-3.5 shrink-0 ${
+            visible ? "text-sky-300" : tokens.mutedText
+          }`}
+        />
+        <span
+          className={`truncate text-xs font-medium ${
+            visible ? tokens.secondaryText : tokens.mutedText
+          }`}
+        >
+          {label}
+        </span>
+      </div>
+
+      <div
+        onPointerDown={(e) => e.stopPropagation()}
+        className="flex shrink-0 items-center"
+      >
+        <ToggleSwitch
+          checked={visible}
+          ariaLabel={`Toggle ${label} widget`}
+          onToggle={onToggleVisibility}
+          size="sm"
+        />
+      </div>
+    </Reorder.Item>
+  );
+}
 
 interface ToggleSwitchProps {
   checked: boolean;
@@ -166,7 +249,10 @@ export function SettingsPopover({
   onToggle,
   settings,
   visibleWidgets,
+  widgetOrder,
   onToggleWidgetVisibility,
+  onReorderWidgets,
+  onResetWidgetOrder,
   weatherLocation,
   calendarSource,
   onChangeCalendarSource,
@@ -833,38 +919,38 @@ export function SettingsPopover({
             </div>
 
             <div className="mb-3 border-t border-white/15 pt-3">
-              <span
-                className={`mb-1.5 block text-[11px] font-medium ${tokens.mutedText}`}
-              >
-                Visible Widgets
-              </span>
-              <div
-                className={`flex flex-col gap-1.5 rounded-2xl border p-2 ${tokens.subSurface}`}
-              >
-                {WIDGET_VISIBILITY_ITEMS.map(({ id, label }) => {
-                  const visible = visibleWidgets[id];
-                  return (
-                    <div
-                      key={id}
-                      className="flex items-center justify-between rounded-xl px-1.5 py-1"
-                    >
-                      <span
-                        className={`text-xs font-medium ${
-                          visible ? tokens.secondaryText : tokens.mutedText
-                        }`}
-                      >
-                        {label}
-                      </span>
-                      <ToggleSwitch
-                        checked={visible}
-                        ariaLabel={`Toggle ${label} widget`}
-                        onToggle={() => onToggleWidgetVisibility(id)}
-                        size="sm"
-                      />
-                    </div>
-                  );
-                })}
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <span className={`text-[11px] font-medium ${tokens.mutedText}`}>
+                  Widgets &amp; Order
+                </span>
+                <button
+                  type="button"
+                  onClick={onResetWidgetOrder}
+                  disabled={
+                    widgetOrder.length === DEFAULT_WIDGET_ORDER.length &&
+                    widgetOrder.every((id, idx) => id === DEFAULT_WIDGET_ORDER[idx])
+                  }
+                  className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors disabled:cursor-default disabled:opacity-40 ${tokens.subSurface} ${tokens.mutedText} hover:border-white/25 hover:bg-white/10 hover:text-white disabled:hover:border-white/15 disabled:hover:bg-transparent disabled:hover:text-inherit`}
+                >
+                  <RotateCcw className="h-2.5 w-2.5" />
+                  <span>Reset Order</span>
+                </button>
               </div>
+              <Reorder.Group
+                axis="y"
+                values={widgetOrder}
+                onReorder={onReorderWidgets}
+                className={`flex flex-col gap-0.5 rounded-2xl border p-1.5 ${tokens.subSurface}`}
+              >
+                {widgetOrder.map((id) => (
+                  <WidgetReorderRow
+                    key={id}
+                    id={id}
+                    visible={visibleWidgets[id]}
+                    onToggleVisibility={() => onToggleWidgetVisibility(id)}
+                  />
+                ))}
+              </Reorder.Group>
             </div>
 
             <div className="mb-3 flex items-center justify-between border-t border-white/15 pt-3">

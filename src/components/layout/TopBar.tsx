@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { motion } from "framer-motion";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
@@ -22,18 +29,20 @@ import {
   syncBarWindowBounds,
 } from "../../services/tauriBridge";
 import { DEFAULT_WEATHER_LOCATION } from "../../services/weatherApi";
-import type {
-  ActivePopover,
-  CalendarSourceMode,
-  DockMode,
-  IcsFeedConfig,
-  TemperatureUnit,
-  VisibleWidgets,
-  VisualStyle,
-  WeatherLocation,
-  WidgetId,
-  WidgetSettings,
-  WindSpeedUnit,
+import {
+  DEFAULT_WIDGET_ORDER,
+  sanitizeWidgetOrder,
+  type ActivePopover,
+  type CalendarSourceMode,
+  type DockMode,
+  type IcsFeedConfig,
+  type TemperatureUnit,
+  type VisibleWidgets,
+  type VisualStyle,
+  type WeatherLocation,
+  type WidgetId,
+  type WidgetSettings,
+  type WindSpeedUnit,
 } from "../../types/dashboard";
 import { CalendarWidget } from "../widgets/CalendarWidget";
 import { ClockWidget } from "../widgets/ClockWidget";
@@ -56,11 +65,14 @@ const DEFAULT_SETTINGS: WidgetSettings = {
 };
 
 const DEFAULT_VISIBLE_WIDGETS: VisibleWidgets = {
+  clock: true,
   calendar: true,
   media: true,
   weather: true,
   todo: true,
 };
+
+const INITIAL_WIDGET_ORDER: WidgetId[] = [...DEFAULT_WIDGET_ORDER];
 
 const WINDOW_SIDE_MARGIN = 96;
 const DEFAULT_DOCK_HEIGHT = 70;
@@ -75,7 +87,10 @@ interface TopBarDockProps {
   activePopover: ActivePopover;
   settings: WidgetSettings;
   visibleWidgets: VisibleWidgets;
+  widgetOrder: WidgetId[];
   onToggleWidgetVisibility: (id: WidgetId) => void;
+  onReorderWidgets: (nextOrder: WidgetId[]) => void;
+  onResetWidgetOrder: () => void;
   weatherLocation: WeatherLocation;
   calendarSource: CalendarSourceMode;
   onChangeCalendarSource: (mode: CalendarSourceMode) => void;
@@ -103,7 +118,10 @@ function TopBarDock({
   activePopover,
   settings,
   visibleWidgets,
+  widgetOrder,
   onToggleWidgetVisibility,
+  onReorderWidgets,
+  onResetWidgetOrder,
   weatherLocation,
   calendarSource,
   onChangeCalendarSource,
@@ -147,7 +165,7 @@ function TopBarDock({
     observer.observe(el);
 
     return () => observer.disconnect();
-  }, [dockRef, onDockSizeChange]);
+  }, [dockRef, onDockSizeChange, widgetOrder]);
 
   return (
     <div className="pointer-events-none flex w-full justify-center bg-transparent">
@@ -157,42 +175,64 @@ function TopBarDock({
           isWrapped ? "!rounded-[32px]" : ""
         } pointer-events-auto relative z-30 flex w-fit max-w-[calc(100vw-24px)] flex-wrap items-center justify-center gap-2.5 select-none`}
       >
-        <ClockWidget use24HourClock={settings.use24HourClock} />
-        {visibleWidgets.calendar && (
-          <CalendarWidget
-            isOpen={activePopover === "calendar"}
-            onToggle={() => onTogglePopover("calendar")}
-            onOpenSettings={() => onOpenPopover("settings")}
-            calendarSource={calendarSource}
-            googleCalendarIds={googleCalendarIds}
-            icsFeeds={icsFeeds}
-            isGoogleConnected={isGoogleConnected}
-            use24HourClock={settings.use24HourClock}
-          />
-        )}
-        {visibleWidgets.media && <MediaWidget />}
-        {visibleWidgets.weather && (
-          <WeatherWidget
-            isOpen={activePopover === "weather"}
-            onToggle={() => onTogglePopover("weather")}
-            location={weatherLocation}
-            use24HourClock={settings.use24HourClock}
-            temperatureUnit={settings.temperatureUnit}
-            windSpeedUnit={settings.windSpeedUnit}
-          />
-        )}
-        {visibleWidgets.todo && (
-          <TodoWidget
-            isOpen={activePopover === "todo"}
-            onToggle={() => onTogglePopover("todo")}
-          />
-        )}
+        {widgetOrder.map((widgetId) => {
+          switch (widgetId) {
+            case "clock":
+              return visibleWidgets.clock ? (
+                <ClockWidget
+                  key="clock"
+                  isOpen={activePopover === "clock"}
+                  onToggle={() => onTogglePopover("clock")}
+                  use24HourClock={settings.use24HourClock}
+                />
+              ) : null;
+            case "calendar":
+              return visibleWidgets.calendar ? (
+                <CalendarWidget
+                  key="calendar"
+                  isOpen={activePopover === "calendar"}
+                  onToggle={() => onTogglePopover("calendar")}
+                  onOpenSettings={() => onOpenPopover("settings")}
+                  calendarSource={calendarSource}
+                  googleCalendarIds={googleCalendarIds}
+                  icsFeeds={icsFeeds}
+                  isGoogleConnected={isGoogleConnected}
+                  use24HourClock={settings.use24HourClock}
+                />
+              ) : null;
+            case "media":
+              return visibleWidgets.media ? <MediaWidget key="media" /> : null;
+            case "weather":
+              return visibleWidgets.weather ? (
+                <WeatherWidget
+                  key="weather"
+                  isOpen={activePopover === "weather"}
+                  onToggle={() => onTogglePopover("weather")}
+                  location={weatherLocation}
+                  use24HourClock={settings.use24HourClock}
+                  temperatureUnit={settings.temperatureUnit}
+                  windSpeedUnit={settings.windSpeedUnit}
+                />
+              ) : null;
+            case "todo":
+              return visibleWidgets.todo ? (
+                <TodoWidget
+                  key="todo"
+                  isOpen={activePopover === "todo"}
+                  onToggle={() => onTogglePopover("todo")}
+                />
+              ) : null;
+          }
+        })}
         <SettingsPopover
           isOpen={activePopover === "settings"}
           onToggle={() => onTogglePopover("settings")}
           settings={settings}
           visibleWidgets={visibleWidgets}
+          widgetOrder={widgetOrder}
           onToggleWidgetVisibility={onToggleWidgetVisibility}
+          onReorderWidgets={onReorderWidgets}
+          onResetWidgetOrder={onResetWidgetOrder}
           weatherLocation={weatherLocation}
           calendarSource={calendarSource}
           onChangeCalendarSource={onChangeCalendarSource}
@@ -315,6 +355,10 @@ export function TopBar() {
     "desktop-widget:visible-widgets",
     DEFAULT_VISIBLE_WIDGETS,
   );
+  const [rawWidgetOrder, setRawWidgetOrder] = useLocalStorage<WidgetId[]>(
+    "desktop-widget:widget-order",
+    INITIAL_WIDGET_ORDER,
+  );
   const [weatherLocation, setWeatherLocation] =
     useLocalStorage<WeatherLocation>(
       "desktop-widget:weather-location",
@@ -362,11 +406,16 @@ export function TopBar() {
     monitorId,
   };
   const normalizedVisibleWidgets: VisibleWidgets = {
+    clock: visibleWidgets?.clock !== false,
     calendar: visibleWidgets?.calendar !== false,
     media: visibleWidgets?.media !== false,
     weather: visibleWidgets?.weather !== false,
     todo: visibleWidgets?.todo !== false,
   };
+  const normalizedWidgetOrder = useMemo<WidgetId[]>(
+    () => sanitizeWidgetOrder(rawWidgetOrder),
+    [rawWidgetOrder],
+  );
   const normalizedWeatherLocation: WeatherLocation =
     weatherLocation &&
     typeof weatherLocation.latitude === "number" &&
@@ -670,7 +719,7 @@ export function TopBar() {
 
   useEffect(() => {
     const targetCollapsed = Math.max(BAR_COLLAPSED_HEIGHT, dockHeight + 28);
-    const targetExpanded = Math.max(BAR_EXPANDED_HEIGHT, dockHeight + 470);
+    const targetExpanded = Math.max(BAR_EXPANDED_HEIGHT, dockHeight + 550);
     const wasPopoverOpen = prevActivePopoverRef.current !== null;
     prevActivePopoverRef.current = activePopover;
 
@@ -739,6 +788,7 @@ export function TopBar() {
     isHidden,
     normalizedSettings.monitorId,
     normalizedVisibleWidgets,
+    normalizedWidgetOrder,
     scheduleRectSync,
   ]);
 
@@ -811,13 +861,23 @@ export function TopBar() {
         [id]: !current[id],
       };
     });
-    if (
-      (id === "calendar" || id === "weather" || id === "todo") &&
-      activePopover === id
-    ) {
+    if (id !== "media" && activePopover === id) {
       setActivePopover(null);
     }
   };
+
+  const handleReorderWidgets = useCallback(
+    (nextOrder: WidgetId[]) => {
+      setRawWidgetOrder(sanitizeWidgetOrder(nextOrder));
+      scheduleRectSync();
+    },
+    [scheduleRectSync, setRawWidgetOrder],
+  );
+
+  const handleResetWidgetOrder = useCallback(() => {
+    setRawWidgetOrder([...DEFAULT_WIDGET_ORDER]);
+    scheduleRectSync();
+  }, [scheduleRectSync, setRawWidgetOrder]);
 
   return (
     <BentoThemeProvider style={visualStyle}>
@@ -868,7 +928,10 @@ export function TopBar() {
                 activePopover={activePopover}
                 settings={normalizedSettings}
                 visibleWidgets={normalizedVisibleWidgets}
+                widgetOrder={normalizedWidgetOrder}
                 onToggleWidgetVisibility={handleToggleWidgetVisibility}
+                onReorderWidgets={handleReorderWidgets}
+                onResetWidgetOrder={handleResetWidgetOrder}
                 weatherLocation={normalizedWeatherLocation}
                 calendarSource={normalizedCalendarSource}
                 onChangeCalendarSource={setCalendarSource}
