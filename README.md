@@ -7,7 +7,7 @@
 
   <p>
     <a href="../../releases/tag/v1.1.0">
-      <img src="https://img.shields.io/badge/release-v1.0.0-38bdf8?style=flat-square" alt="Version v1.1.0" />
+      <img src="https://img.shields.io/badge/release-v1.1.0-38bdf8?style=flat-square" alt="Version v1.1.0" />
     </a>
     <img src="https://img.shields.io/badge/platform-Windows%2011-0078D4?style=flat-square" alt="Windows 11" />
     <img src="https://img.shields.io/badge/Tauri-v2-24C8DB?style=flat-square&logo=tauri&logoColor=white" alt="Tauri v2" />
