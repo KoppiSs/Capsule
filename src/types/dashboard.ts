@@ -12,11 +12,19 @@ export type ActivePopover =
   | "settings"
   | "weather"
   | "calendar"
+  | "media"
+  | "news"
   | null;
 
 export type CalendarSourceMode = "oauth" | "ics";
 
-export type WidgetId = "clock" | "calendar" | "media" | "weather" | "todo";
+export type WidgetId =
+  | "clock"
+  | "calendar"
+  | "media"
+  | "weather"
+  | "todo"
+  | "news";
 
 export type VisibleWidgets = Record<WidgetId, boolean>;
 
@@ -26,6 +34,7 @@ export const DEFAULT_WIDGET_ORDER: readonly WidgetId[] = [
   "media",
   "weather",
   "todo",
+  "news",
 ] as const;
 
 const VALID_WIDGET_IDS = new Set<string>(DEFAULT_WIDGET_ORDER);
@@ -96,13 +105,56 @@ export interface IcsFeedConfig {
   enabled: boolean;
 }
 
+export type MediaRepeatMode = "None" | "Track" | "List";
+
 export interface MediaUpdatePayload {
   title: string;
   artist: string;
+  albumTitle: string | null;
+  sourceAppId: string | null;
+  sourceAppName: string | null;
   isPlaying: boolean;
   playbackStatus: "playing" | "paused" | "stopped";
   thumbnail: string | null;
   hasSession: boolean;
+  positionSecs: number;
+  durationSecs: number;
+  timelineUpdatedAtMs: number;
+  canShuffle: boolean;
+  canRepeat: boolean;
+  shuffleEnabled: boolean | null;
+  repeatMode: MediaRepeatMode | null;
+}
+
+export interface ActiveMediaVolumePayload {
+  volume: number;
+  muted: boolean;
+  targetName: string;
+  isAppSpecific: boolean;
+}
+
+export interface MediaHistoryItem {
+  id: string;
+  title: string;
+  artist: string;
+  albumTitle: string | null;
+  playedAt: number;
+}
+
+export interface NewsFeedConfig {
+  id: string;
+  label: string;
+  url: string;
+  enabled: boolean;
+}
+
+export interface NewsItem {
+  id: string;
+  title: string;
+  link: string;
+  source: string;
+  publishedAt: string | null;
+  summary: string;
 }
 
 export interface MasterVolumePayload {
@@ -158,6 +210,7 @@ export interface MonitorInfo {
 export interface WidgetSettings {
   dockMode: DockMode;
   use24HourClock: boolean;
+  showNewsUnreadCount: boolean;
   temperatureUnit: TemperatureUnit;
   windSpeedUnit: WindSpeedUnit;
   visualStyle: VisualStyle;

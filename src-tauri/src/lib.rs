@@ -1,8 +1,10 @@
+mod audio;
 mod autostart;
 mod calendar;
 pub mod google_auth;
 mod media;
 mod monitor;
+mod news;
 mod window_mode;
 
 use monitor::TargetMonitorState;
@@ -348,10 +350,17 @@ pub fn run() {
             media::media_play_pause,
             media::media_next,
             media::media_prev,
+            media::media_seek,
+            media::media_toggle_shuffle,
+            media::media_cycle_repeat,
             media::get_master_volume,
             media::get_master_volume_state,
             media::set_master_volume,
             media::set_master_mute,
+            audio::get_active_media_volume,
+            audio::set_active_media_volume,
+            audio::set_active_media_mute,
+            news::fetch_news_feeds,
             google_auth::google_sign_in,
             google_auth::google_sign_out,
             google_auth::google_auth_status,

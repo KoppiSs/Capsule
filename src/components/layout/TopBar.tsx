@@ -47,6 +47,7 @@ import {
 import { CalendarWidget } from "../widgets/CalendarWidget";
 import { ClockWidget } from "../widgets/ClockWidget";
 import { MediaWidget } from "../widgets/MediaWidget";
+import { NewsWidget } from "../widgets/NewsWidget";
 import { TodoWidget } from "../widgets/TodoWidget";
 import { WeatherWidget } from "../widgets/WeatherWidget";
 import {
@@ -58,6 +59,7 @@ import { SettingsPopover } from "./SettingsPopover";
 const DEFAULT_SETTINGS: WidgetSettings = {
   dockMode: "desktop-pinned",
   use24HourClock: true,
+  showNewsUnreadCount: true,
   temperatureUnit: "celsius",
   windSpeedUnit: "kmh",
   visualStyle: "dark",
@@ -70,6 +72,7 @@ const DEFAULT_VISIBLE_WIDGETS: VisibleWidgets = {
   media: true,
   weather: true,
   todo: true,
+  news: true,
 };
 
 const INITIAL_WIDGET_ORDER: WidgetId[] = [...DEFAULT_WIDGET_ORDER];
@@ -106,6 +109,7 @@ interface TopBarDockProps {
   onChangeMonitorId: (monitorId: string) => void;
   onChangeVisualStyle: (style: VisualStyle) => void;
   onToggleClockFormat: () => void;
+  onToggleNewsUnreadCount: () => void;
   onChangeTemperatureUnit: (unit: TemperatureUnit) => void;
   onChangeWindSpeedUnit: (unit: WindSpeedUnit) => void;
   onChangeWeatherLocation: (location: WeatherLocation) => void;
@@ -137,6 +141,7 @@ function TopBarDock({
   onChangeMonitorId,
   onChangeVisualStyle,
   onToggleClockFormat,
+  onToggleNewsUnreadCount,
   onChangeTemperatureUnit,
   onChangeWindSpeedUnit,
   onChangeWeatherLocation,
@@ -201,7 +206,13 @@ function TopBarDock({
                 />
               ) : null;
             case "media":
-              return visibleWidgets.media ? <MediaWidget key="media" /> : null;
+              return visibleWidgets.media ? (
+                <MediaWidget
+                  key="media"
+                  isOpen={activePopover === "media"}
+                  onToggle={() => onTogglePopover("media")}
+                />
+              ) : null;
             case "weather":
               return visibleWidgets.weather ? (
                 <WeatherWidget
@@ -220,6 +231,15 @@ function TopBarDock({
                   key="todo"
                   isOpen={activePopover === "todo"}
                   onToggle={() => onTogglePopover("todo")}
+                />
+              ) : null;
+            case "news":
+              return visibleWidgets.news ? (
+                <NewsWidget
+                  key="news"
+                  isOpen={activePopover === "news"}
+                  onToggle={() => onTogglePopover("news")}
+                  showUnreadCount={settings.showNewsUnreadCount}
                 />
               ) : null;
           }
@@ -246,6 +266,7 @@ function TopBarDock({
           onChangeMonitorId={onChangeMonitorId}
           onChangeVisualStyle={onChangeVisualStyle}
           onToggleClockFormat={onToggleClockFormat}
+          onToggleNewsUnreadCount={onToggleNewsUnreadCount}
           onChangeTemperatureUnit={onChangeTemperatureUnit}
           onChangeWindSpeedUnit={onChangeWindSpeedUnit}
           onChangeWeatherLocation={onChangeWeatherLocation}
@@ -400,6 +421,7 @@ export function TopBar() {
   const normalizedSettings: WidgetSettings = {
     ...DEFAULT_SETTINGS,
     ...safeSettings,
+    showNewsUnreadCount: safeSettings.showNewsUnreadCount !== false,
     temperatureUnit,
     windSpeedUnit,
     visualStyle,
@@ -411,6 +433,7 @@ export function TopBar() {
     media: visibleWidgets?.media !== false,
     weather: visibleWidgets?.weather !== false,
     todo: visibleWidgets?.todo !== false,
+    news: visibleWidgets?.news !== false,
   };
   const normalizedWidgetOrder = useMemo<WidgetId[]>(
     () => sanitizeWidgetOrder(rawWidgetOrder),
@@ -845,6 +868,13 @@ export function TopBar() {
     }));
   };
 
+  const handleToggleNewsUnreadCount = () => {
+    setSettings((prev) => ({
+      ...prev,
+      showNewsUnreadCount: prev.showNewsUnreadCount === false,
+    }));
+  };
+
   const handleTemperatureUnitChange = (temperatureUnit: TemperatureUnit) => {
     setSettings((prev) => ({ ...prev, temperatureUnit }));
   };
@@ -861,7 +891,7 @@ export function TopBar() {
         [id]: !current[id],
       };
     });
-    if (id !== "media" && activePopover === id) {
+    if (activePopover === id) {
       setActivePopover(null);
     }
   };
@@ -947,6 +977,7 @@ export function TopBar() {
                 onChangeMonitorId={handleMonitorIdChange}
                 onChangeVisualStyle={handleVisualStyleChange}
                 onToggleClockFormat={handleToggleClockFormat}
+                onToggleNewsUnreadCount={handleToggleNewsUnreadCount}
                 onChangeTemperatureUnit={handleTemperatureUnitChange}
                 onChangeWindSpeedUnit={handleWindSpeedUnitChange}
                 onChangeWeatherLocation={setWeatherLocation}

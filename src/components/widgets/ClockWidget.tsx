@@ -677,9 +677,43 @@ export function ClockWidget({
           isOpen ? tokens.nestedCapsuleActive : ""
         }`}
       >
-        <span className="-translate-y-[1.5px] text-2xl leading-none font-semibold tracking-tight tabular-nums text-white">
-          {timeString}
-        </span>
+        <div
+          className={`flex flex-col items-end justify-center ${
+            dockStatus ? "gap-1" : ""
+          }`}
+        >
+          <span
+            className={`leading-none font-semibold tracking-tight tabular-nums text-white transition-all duration-200 ${
+              dockStatus ? "text-xl" : "-translate-y-[1.5px] text-2xl"
+            }`}
+          >
+            {timeString}
+          </span>
+
+          {dockStatus && (
+            <span className="flex items-center gap-1.5 leading-none">
+              <span className="relative flex h-1.5 w-1.5 shrink-0 items-center justify-center">
+                {dockStatus.running && (
+                  <span
+                    className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${dockStatus.dotClass}`}
+                  />
+                )}
+                <span
+                  className={`relative inline-flex h-1.5 w-1.5 rounded-full ${dockStatus.dotClass} ${
+                    dockStatus.running ? "" : "opacity-55"
+                  }`}
+                />
+              </span>
+              <span
+                className={`text-[11px] leading-none font-semibold tabular-nums ${
+                  dockStatus.running ? "text-white" : tokens.secondaryText
+                }`}
+              >
+                {dockStatus.label}
+              </span>
+            </span>
+          )}
+        </div>
 
         <div className="flex -translate-y-[0.5px] flex-col items-start gap-0.5 leading-none">
           <span className={`text-[11px] font-medium ${tokens.secondaryText}`}>
@@ -689,38 +723,6 @@ export function ClockWidget({
             {monthDayString}
           </span>
         </div>
-
-        {dockStatus && (
-          <>
-            <span
-              aria-hidden="true"
-              className={`h-6 w-px shrink-0 ${tokens.divider}`}
-            />
-            <span
-              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 ${tokens.subSurface}`}
-            >
-              <span className="relative flex h-2 w-2 shrink-0 items-center justify-center">
-                {dockStatus.running && (
-                  <span
-                    className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${dockStatus.dotClass}`}
-                  />
-                )}
-                <span
-                  className={`relative inline-flex h-2 w-2 rounded-full ${dockStatus.dotClass} ${
-                    dockStatus.running ? "" : "opacity-55"
-                  }`}
-                />
-              </span>
-              <span
-                className={`text-xs font-semibold tabular-nums ${
-                  dockStatus.running ? "text-white" : tokens.secondaryText
-                }`}
-              >
-                {dockStatus.label}
-              </span>
-            </span>
-          </>
-        )}
       </motion.button>
 
       <AnimatePresence>

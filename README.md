@@ -6,8 +6,8 @@
   <p><strong>A dark glassmorphic, Bento-pill desktop HUD for Windows 11</strong></p>
 
   <p>
-    <a href="../../releases/tag/v1.1.0">
-      <img src="https://img.shields.io/badge/release-v1.1.0-38bdf8?style=flat-square" alt="Version v1.1.0" />
+    <a href="../../releases/tag/v1.2.0">
+      <img src="https://img.shields.io/badge/release-v1.2.0-38bdf8?style=flat-square" alt="Version v1.2.0" />
     </a>
     <img src="https://img.shields.io/badge/platform-Windows%2011-0078D4?style=flat-square" alt="Windows 11" />
     <img src="https://img.shields.io/badge/Tauri-v2-24C8DB?style=flat-square&logo=tauri&logoColor=white" alt="Tauri v2" />
@@ -28,12 +28,12 @@
 
 ## Features
 
-- **Bento-Pill Glassmorphic Dock:** Translucent capsules with Framer Motion spring physics, per-pixel click-through transparent gaps, multi-monitor selection, and automatic multi-row wrapping on portrait displays.
-- **Dual Overlay Modes:** Seamlessly switch between a Desktop-Pinned wallpaper layer and an Always-on-Top HUD using the global shortcut (`Left Ctrl + Alt`) or the system tray menu.
+- **Bento-Pill Glassmorphic Dock:** Translucent capsules with Framer Motion spring physics, drag-and-drop HUD widget reordering, per-pixel click-through transparent gaps, multi-monitor selection, and automatic multi-row wrapping on portrait displays.
+- **Dual Overlay Modes & Boot Integration:** Seamlessly switch between a Desktop-Pinned wallpaper layer and an Always-on-Top HUD using the global shortcut (`Left Ctrl + Alt`) or the system tray menu, with native Windows Startup on Boot support.
 - **Clock, Pomodoro & Timers:** Live clock capsule that expands into a tabbed time-management hub featuring a customizable Pomodoro focus timer, countdown timer, and lap stopwatch with drift-free timing and a synthesized Web Audio chime.
-- **Universal Media & Master Volume:** Live track metadata, album art, transport controls, and a system volume slider powered by Windows SMTC and Core Audio—works out of the box with Spotify, Tidal, YouTube, and browsers with zero API keys.
+- **Universal Media & Per-App Volume:** Live track metadata, album art, transport controls, and a smart WASAPI volume slider that automatically targets the active media player (with master volume fallback), expanding into a full player with a seekable playback timeline, LRCLIB live synced lyrics, and session play history—powered by Windows SMTC and Core Audio with zero API keys.
 - **Multi-Calendar Sync:** Supports both Google Calendar (OAuth 2.0 PKCE) and iCalendar (`.ics`) feed URLs across multiple color-coded calendars, complete with a monthly calendar popover and next-event countdown.
-- **Weather, Daily To-Do & Boot Integration:** Location-configurable weather via Open-Meteo (no API key required), a persistent local checklist, individual widget visibility toggles, and native Windows Startup on Boot.
+- **Weather, RSS News & Daily To-Do:** Location-configurable weather via Open-Meteo (no API key required), a customizable RSS/Atom news feed reader, a persistent local checklist, and individual widget visibility toggles.
 
 <div align="center">
   <!-- DONE: Capture a high-DPI screenshot showing the expanded Calendar/To-Do popovers alongside the Settings panel. Save to docs/assets/capsule-popovers.png -->

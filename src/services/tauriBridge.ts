@@ -1,11 +1,13 @@
 import { invoke } from "@tauri-apps/api/core";
 import type {
+  ActiveMediaVolumePayload,
   CalendarEvent,
   DockMode,
   GoogleCalendarInfo,
   MasterVolumePayload,
   MediaUpdatePayload,
   MonitorInfo,
+  NewsItem,
 } from "../types/dashboard";
 
 export const BAR_COLLAPSED_HEIGHT = 96;
@@ -165,6 +167,61 @@ export async function mediaPrev(): Promise<void> {
 }
 
 /**
+ * Seeks the active Windows SMTC media session to the requested position in seconds.
+ */
+export async function mediaSeek(positionSecs: number): Promise<void> {
+  if (!isTauriRuntime()) {
+    return;
+  }
+  await invoke("media_seek", { positionSecs });
+}
+
+/**
+ * Toggles shuffle mode on the active Windows SMTC media session.
+ */
+export async function mediaToggleShuffle(): Promise<void> {
+  if (!isTauriRuntime()) {
+    return;
+  }
+  await invoke("media_toggle_shuffle");
+}
+
+/**
+ * Cycles auto-repeat mode (Off -> List -> Track -> Off) on the active Windows SMTC media session.
+ */
+export async function mediaCycleRepeat(): Promise<void> {
+  if (!isTauriRuntime()) {
+    return;
+  }
+  await invoke("media_cycle_repeat");
+}
+
+/**
+ * Fetches and aggregates RSS/Atom feed entries concurrently from the Rust backend.
+ */
+export async function fetchNewsFeeds(urls: string[]): Promise<NewsItem[]> {
+  if (!isTauriRuntime() || urls.length === 0) {
+    return [];
+  }
+  return invoke<NewsItem[]>("fetch_news_feeds", { urls });
+}
+
+/**
+ * Opens an external http(s) URL using Tauri's opener plugin (or window.open in browser preview).
+ */
+export async function openExternalUrl(url: string): Promise<void> {
+  const trimmed = url.trim();
+  if (!trimmed || (!trimmed.startsWith("https://") && !trimmed.startsWith("http://"))) {
+    return;
+  }
+  if (!isTauriRuntime()) {
+    window.open(trimmed, "_blank", "noopener,noreferrer");
+    return;
+  }
+  await invoke("plugin:opener|open_url", { url: trimmed });
+}
+
+/**
  * Reads the current Windows default audio output device master volume (0-100).
  */
 export async function getMasterVolume(): Promise<number | null> {
@@ -204,6 +261,56 @@ export async function setMasterMute(muted: boolean): Promise<void> {
     return;
   }
   await invoke("set_master_mute", { muted });
+}
+
+/**
+ * Reads the WASAPI audio session volume/mute for the active media app, falling back
+ * automatically to the Windows master volume endpoint when no matching session exists.
+ */
+export async function getActiveMediaVolume(
+  sourceAppId?: string | null,
+): Promise<ActiveMediaVolumePayload | null> {
+  if (!isTauriRuntime()) {
+    return null;
+  }
+  return invoke<ActiveMediaVolumePayload>("get_active_media_volume", {
+    sourceAppId: sourceAppId ?? null,
+  });
+}
+
+/**
+ * Sets the WASAPI volume (0.0 - 1.0) across all matching audio sessions for the active
+ * media app, falling back to Windows master volume when no matching session exists.
+ */
+export async function setActiveMediaVolume(
+  sourceAppId: string | null | undefined,
+  volume: number,
+): Promise<ActiveMediaVolumePayload | null> {
+  if (!isTauriRuntime()) {
+    return null;
+  }
+  const clamped = Math.max(0, Math.min(1, volume));
+  return invoke<ActiveMediaVolumePayload>("set_active_media_volume", {
+    sourceAppId: sourceAppId ?? null,
+    volume: clamped,
+  });
+}
+
+/**
+ * Mutes or unmutes all matching WASAPI audio sessions for the active media app,
+ * falling back to Windows master mute when no matching session exists.
+ */
+export async function setActiveMediaMute(
+  sourceAppId: string | null | undefined,
+  muted: boolean,
+): Promise<ActiveMediaVolumePayload | null> {
+  if (!isTauriRuntime()) {
+    return null;
+  }
+  return invoke<ActiveMediaVolumePayload>("set_active_media_mute", {
+    sourceAppId: sourceAppId ?? null,
+    muted,
+  });
 }
 
 /**

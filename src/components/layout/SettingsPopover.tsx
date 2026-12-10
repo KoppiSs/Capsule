@@ -14,6 +14,7 @@ import {
   MapPin,
   Monitor,
   Moon,
+  Newspaper,
   Plus,
   RefreshCw,
   RotateCcw,
@@ -92,6 +93,7 @@ interface SettingsPopoverProps {
   onChangeMonitorId: (monitorId: string) => void;
   onChangeVisualStyle: (style: VisualStyle) => void;
   onToggleClockFormat: () => void;
+  onToggleNewsUnreadCount: () => void;
   onChangeTemperatureUnit: (unit: TemperatureUnit) => void;
   onChangeWindSpeedUnit: (unit: WindSpeedUnit) => void;
   onChangeWeatherLocation: (location: WeatherLocation) => void;
@@ -103,6 +105,7 @@ const WIDGET_META: Record<WidgetId, { label: string; icon: typeof Clock }> = {
   media: { label: "Media", icon: Disc3 },
   weather: { label: "Weather", icon: CloudSun },
   todo: { label: "To-Do", icon: ListTodo },
+  news: { label: "News", icon: Newspaper },
 };
 
 interface WidgetReorderRowProps {
@@ -266,6 +269,7 @@ export function SettingsPopover({
   onChangeMonitorId,
   onChangeVisualStyle,
   onToggleClockFormat,
+  onToggleNewsUnreadCount,
   onChangeTemperatureUnit,
   onChangeWindSpeedUnit,
   onChangeWeatherLocation,
@@ -796,6 +800,17 @@ export function SettingsPopover({
                   {autostartError}
                 </p>
               )}
+            </div>
+
+            <div className="mb-3 flex items-center justify-between border-t border-white/15 pt-3">
+              <span className={`text-xs font-medium ${tokens.secondaryText}`}>
+                News Unread Count
+              </span>
+              <ToggleSwitch
+                checked={settings.showNewsUnreadCount}
+                ariaLabel="Show unread news count badge"
+                onToggle={onToggleNewsUnreadCount}
+              />
             </div>
 
             <div className="mb-3 border-t border-white/15 pt-3">
