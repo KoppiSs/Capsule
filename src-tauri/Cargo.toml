@@ -1,6 +1,6 @@
 [package]
 name = "capsule"
-version = "1.2.0"
+version = "1.2.1"
 description = "Capsule — Top-docked desktop widget bar built with Tauri v2"
 authors = ["Capsule"]
 edition = "2021"

@@ -291,8 +291,8 @@ function VisibilityHandleBar({
 
   return (
     <div
-      className={`pointer-events-none flex w-full justify-center ${
-        hasOpenPopover ? "z-10" : "z-30"
+      className={`pointer-events-none relative flex w-full justify-center ${
+        hasOpenPopover || !isHidden ? "z-10" : "z-30"
       }`}
     >
       <button
@@ -948,8 +948,8 @@ export function TopBar() {
                 compactHiddenBounds
                   ? "hidden"
                   : isHidden
-                    ? "pointer-events-none w-full [&_*]:pointer-events-none"
-                    : "pointer-events-none w-full"
+                    ? "pointer-events-none relative z-20 w-full [&_*]:pointer-events-none"
+                    : "pointer-events-none relative z-30 w-full"
               }
             >
               <TopBarDock

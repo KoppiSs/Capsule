@@ -6,8 +6,8 @@
   <p><strong>A dark glassmorphic, Bento-pill desktop HUD for Windows 11</strong></p>
 
   <p>
-    <a href="../../releases/tag/v1.2.0">
-      <img src="https://img.shields.io/badge/release-v1.2.0-38bdf8?style=flat-square" alt="Version v1.2.0" />
+    <a href="../../releases/tag/v1.2.1">
+      <img src="https://img.shields.io/badge/release-v1.2.1-38bdf8?style=flat-square" alt="Version v1.2.1" />
     </a>
     <img src="https://img.shields.io/badge/platform-Windows%2011-0078D4?style=flat-square" alt="Windows 11" />
     <img src="https://img.shields.io/badge/Tauri-v2-24C8DB?style=flat-square&logo=tauri&logoColor=white" alt="Tauri v2" />
@@ -59,7 +59,7 @@
 
 ### Download & Install
 
-1. Download **`Capsule_1.0.0_x64-setup.exe`** from the [Releases](../../releases) page.
+1. Download **`Capsule_1.2.1_x64-setup.exe`** from the [Releases](../../releases) page.
 2. Run the installer. Capsule uses a per-user NSIS installer (`currentUser`), so no administrator or UAC elevation prompt is required.
 3. Launch **Capsule** from the Start Menu (and optionally enable **Startup on Boot** in Settings).
 
@@ -113,7 +113,7 @@ npm run tauri build
 The production installer will be generated at:
 
 ```text
-src-tauri/target/release/bundle/nsis/Capsule_1.0.0_x64-setup.exe
+src-tauri/target/release/bundle/nsis/Capsule_1.2.1_x64-setup.exe
 ```
 
 ---
